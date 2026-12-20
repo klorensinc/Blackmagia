@@ -8,7 +8,7 @@ const LS={
 };
 
 /* ================= Tənzimləmələr ================= */
-const VERSION='2.0.1';
+const VERSION='2.0.2';
 const STY={scalp:{h:'1h',e:'5m',n:'Scalping',tv:'5'},day:{h:'4h',e:'15m',n:'Günlük',tv:'15'},swing:{h:'1d',e:'4h',n:'Swing',tv:'240'}};
 const HOSTS=['https://data-api.binance.vision','https://api.binance.com'];
 const TD_URL='https://api.twelvedata.com/time_series';
@@ -333,6 +333,8 @@ $('tBtnBinance').onclick=testBinance;
 $('tBtnTwelve').onclick=testTwelve;
 $('saveTwelve').onclick=()=>{
   const v=$('keyTwelve').value.trim();
+  if(!v&&tdKey()){$('tTwelve').textContent='Açar artıq saxlanıb və işləyir. Dəyişmək istəsən, yeni açarı sahəyə yapışdırıb Saxla-ya bas.';$('tTwelve').className='small okc';return;}
+  if(!v){$('tTwelve').textContent='Açarı sahəyə yapışdır, sonra Saxla-ya bas.';$('tTwelve').className='small err';return;}
   if(!/^[A-Za-z0-9_-]{8,}$/.test(v)){$('tTwelve').textContent='Açar düzgün görünmür. Yalnız hərf, rəqəm, - və _ ola bilər.';$('tTwelve').className='small err';return;}
   LS.set('key_twelve',v);drawApiStatus();$('tTwelve').textContent='Açar bu cihazda saxlandı.';$('tTwelve').className='small okc';
 };
