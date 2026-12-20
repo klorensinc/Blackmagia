@@ -24,3 +24,29 @@ li::before{position:absolute;left:0;font-weight:700}li.ok::before{content:"✓";
 .err{color:var(--short)}.small{font-size:.8rem;color:var(--mut)}
 .j{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:.85rem}
 @media(prefers-reduced-motion:no-preference){button{transition:opacity .15s}}
+
+/* v2: bölmələr, API menyusu, risk kartı */
+[hidden]{display:none!important}
+h1 small{font-size:.5em;font-weight:500;color:var(--mut);margin-left:6px}
+h3{font-size:1rem;margin:14px 0 6px}
+a{color:var(--long)}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:4px;margin-bottom:14px;position:sticky;top:0;z-index:5}
+.tabs button{background:none;color:var(--mut);padding:10px 6px;border-radius:7px}
+.tabs button[aria-selected="true"]{background:var(--acc);color:var(--bg)}
+.prow{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.prov h3{margin:0}
+.chip{font-size:.75rem;font-weight:600;padding:3px 10px;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
+.chip.ok{color:var(--long);border-color:var(--long)}.chip.warnc{color:var(--wait);border-color:var(--wait)}.chip.info{color:var(--mut)}
+.okc{color:var(--long)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.row2 button.ghost{margin-top:0}
+.warn{color:var(--wait);font-size:.88rem;margin:6px 0}
+.riskcard{border:1px solid var(--line);border-radius:10px;padding:12px;margin:8px 0 12px;background:var(--bg)}
+.rk-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.rk-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rk-grid small{display:block;color:var(--mut);font-size:.75rem}.rk-grid b{font-size:.95rem}
+.badge{font-size:.78rem;font-weight:700;padding:3px 10px;border-radius:999px;border:1px solid currentColor}
+.lv-low{color:var(--long)}.lv-mid{color:var(--wait)}.lv-high{color:var(--short)}
+button.sm{width:auto;padding:6px 12px;font-size:.8rem;margin-top:4px}
+.jb{display:flex;gap:6px;flex-wrap:wrap;padding:2px 0 8px;border-bottom:1px solid var(--line)}
+.j em{font-style:normal;color:var(--mut);font-size:.8rem}
+.tvbox{margin-top:10px}.tvbox>div{margin-bottom:10px}

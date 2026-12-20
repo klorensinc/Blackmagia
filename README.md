@@ -1,4 +1,14 @@
-# Trading Analiz (PWA)
+# Trading Analiz (PWA) v2.0
+
+## Yeniliklər (v2.0)
+- **API bölməsi (menyu):** Binance (açarsız), Twelve Data (qızıl XAU/USD, forex, səhm; pulsuz açar), TradingView (yalnız rəsmi widget qrafiki), CSV. Açarlar yalnız istifadəçinin brauzerində (localStorage) saxlanır, repo-ya yazılmır.
+- **Qızıl və forex:** Twelve Data ilə XAU/USD, XAG/USD, EUR/USD, USD/JPY və s. Həcm olmayan datada həcm şərti çıxarılır və bal 6 şərt üzrə hesablanır.
+- **Risk kartı:** maksimum itki, TP1/TP2 qazancı, stop məsafəsi, R/G, risk səviyyəsi (Aşağı/Orta/Yüksək), təxmini lot (qızıl 1 lot = 100 unce, forex 1 lot = 100 000).
+- **Niyə bu nəticə:** ödənən və ödənməyən şərtlər, GÖZLƏ halında çatışmayanlar.
+- **Jurnal:** hər əməliyyata nəticə (TP1/TP2/SL/Ləğv) qeyd olunur; qazanma faizi və cəmi R hesablanır.
+- **TradingView:** TradingView ictimai data API-si vermir; yalnız pulsuz embed widget (qrafik + texniki təhlil) göstərilir.
+- Data köhnədirsə (bazar bağlıdır) xəbərdarlıq göstərilir.
+
 
 Binance datası (və ya yapışdırılmış CSV) əsasında AL / SAT / GÖZLƏ siqnalı, giriş, stop-loss, take-profit və mövqe ölçüsü hesablayan veb tətbiq. Təhsil məqsədlidir, maliyyə məsləhəti deyil. Əməliyyatı özün icra edirsən.
 

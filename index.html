@@ -7,17 +7,25 @@
 <title>Trading Analiz</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <main>
-<header><h1>Trading Analiz</h1><p>Siqnal mühərriki: trend, zona, şam, indikator, həcm, xəbər, risk. Təhsil məqsədlidir, maliyyə məsləhəti deyil.</p></header>
+<header><h1>Trading Analiz <small id="ver"></small></h1><p>Siqnal mühərriki: trend, zona, şam, indikator, həcm, xəbər, risk. Təhsil məqsədlidir, maliyyə məsləhəti deyil.</p></header>
+<nav class="tabs" aria-label="Bölmələr">
+  <button type="button" data-go="analiz" aria-selected="true">Analiz</button>
+  <button type="button" data-go="api" aria-selected="false">API</button>
+  <button type="button" data-go="jurnal" aria-selected="false">Jurnal</button>
+</nav>
+
+<div data-tab="analiz">
 <section class="panel">
-<label>Məlumat mənbəyi<select id="src"><option value="binance">Binance (kripto, canlı)</option><option value="csv">CSV yapışdır (istənilən bazar)</option></select></label>
-<label id="symW">Aktiv<input id="sym" value="BTCUSDT" autocapitalize="characters" autocomplete="off"></label>
+<label>Məlumat mənbəyi<select id="src"><option value="binance">Binance (kripto, açar lazım deyil)</option><option value="twelve">Twelve Data (qızıl, forex, səhm, açar lazımdır)</option><option value="csv">CSV yapışdır (istənilən bazar)</option></select></label>
+<label id="symW">Aktiv<input id="sym" value="BTCUSDT" list="symList" autocapitalize="characters" autocomplete="off"><datalist id="symList"></datalist><span id="symHint" class="small"></span></label>
+<p class="small">API açarlarını və mənbələr haqqında məlumatı <a href="#" id="goApi">API bölməsində</a> tapa bilərsən.</p>
 <label>Tərz<select id="style"><option value="scalp">Scalping (1s trend, 5d giriş)</option><option value="day" selected>Günlük (4s trend, 15d giriş)</option><option value="swing">Swing (günlük trend, 4s giriş)</option></select></label>
 <div class="row3">
-<label>Kapital<input id="cap" type="number" value="1000" min="1"></label>
+<label>Kapital ($)<input id="cap" type="number" value="1000" min="1"></label>
 <label>Risk %<input id="risk" type="number" value="1" step="0.1" min="0.1" max="5"></label>
 <label>Leverage<input id="lev" type="number" value="1" min="1"></label>
 </div>
@@ -26,8 +34,54 @@
 <button id="go">Təhlil et</button>
 </section>
 <section id="out" class="panel" hidden></section>
-<section class="panel"><h2>Jurnal</h2><div id="jr"></div><button id="clr" class="ghost">Jurnalı təmizlə</button></section>
+<section class="panel">
+<h2>TradingView qrafiki</h2>
+<p class="small">Seçdiyin aktivin qrafikini və TradingView-nin texniki təhlil göstəricisini göstərir. Bu rəsmi pulsuz widget-dir, yalnız baxmaq üçündür və yuxarıdakı hesablamaya daxil olmur.</p>
+<button id="tvBtn" class="ghost" type="button">TradingView-i göstər</button>
+<div id="tvBox" class="tvbox"></div>
+</section>
+</div>
+
+<div data-tab="api" hidden>
+<section class="panel">
+<h2>API və data mənbələri</h2>
+<p class="small">Hər mənbə fərqli bazarı əhatə edir. Açarlar yalnız bu cihazın brauzerində saxlanır, GitHub-a göndərilmir. Repo ictimaidır, buna görə açarı heç vaxt koda yazma.</p>
+</section>
+
+<section class="panel prov">
+<div class="prow"><h3>Binance</h3><span class="chip ok">Hazırdır</span></div>
+<p class="small">Kripto bazarı (BTCUSDT, ETHUSDT və s.). Qızıl üçün <b>PAXGUSDT</b> (qızılla təmin olunmuş token) var, bu XAU/USD ilə eyni deyil. Açar lazım deyil, ictimai data endpoint-i istifadə olunur.</p>
+<button id="tBtnBinance" class="ghost" type="button">Qoşulmanı yoxla</button>
+<p id="tBinance" class="small"></p>
+</section>
+
+<section class="panel prov">
+<div class="prow"><h3>Twelve Data</h3><span id="stTwelve" class="chip warnc">Açar lazımdır</span></div>
+<p class="small">Qızıl (XAU/USD), gümüş, forex cütləri, səhm və indekslər. Pulsuz plan mövcuddur, amma dəqiqəlik və gündəlik sorğu limiti var və şərtlər dəyişə bilər. Açarı <a href="https://twelvedata.com/" target="_blank" rel="noopener noreferrer">twelvedata.com</a> saytında qeydiyyatdan sonra Dashboard bölməsində alırsan. Hər təhlil 2 sorğu sayılır.</p>
+<label>API açarı<input id="keyTwelve" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+<div class="row2"><button id="saveTwelve" type="button">Saxla</button><button id="tBtnTwelve" class="ghost sm2" type="button">Yoxla</button></div>
+<button id="delTwelve" class="ghost" type="button">Açarı sil</button>
+<p id="tTwelve" class="small"></p>
+</section>
+
+<section class="panel prov">
+<div class="prow"><h3>TradingView</h3><span class="chip info">Yalnız qrafik</span></div>
+<p class="small">TradingView rəqəmləri (qiymət datası) başqa proqramlara verən ictimai API təqdim etmir. Datanı birjalar və data təchizatçıları ilə lisenziya əsasında alır. Rəsmi yol pulsuz <a href="https://www.tradingview.com/widget/" target="_blank" rel="noopener noreferrer">widget-lərdir</a> (qrafik, texniki təhlil göstəricisi). Onlar yalnız ekranda göstərilir, ona görə siqnal hesablamasında istifadə olunmur. Analiz tabında "TradingView-i göstər" düyməsi var.</p>
+</section>
+
+<section class="panel prov">
+<div class="prow"><h3>CSV</h3><span class="chip ok">Hazırdır</span></div>
+<p class="small">İstənilən bazar üçün: MetaTrader və ya başqa platformadan şam datasını export edib Analiz bölməsinə yapışdır.</p>
+</section>
+</div>
+
+<div data-tab="jurnal" hidden>
+<section class="panel"><h2>Jurnal</h2>
+<div id="jstat"></div>
+<div id="jr"></div>
+<button id="clr" class="ghost">Jurnalı təmizlə</button></section>
+</div>
 </main>
-<script src="app.js"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>
