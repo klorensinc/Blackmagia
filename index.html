@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14213d">
+<title>Trading Analiz</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<header><h1>Trading Analiz</h1><p>Siqnal mühərriki: trend, zona, şam, indikator, həcm, xəbər, risk. Təhsil məqsədlidir, maliyyə məsləhəti deyil.</p></header>
+<section class="panel">
+<label>Məlumat mənbəyi<select id="src"><option value="binance">Binance (kripto, canlı)</option><option value="csv">CSV yapışdır (istənilən bazar)</option></select></label>
+<label id="symW">Aktiv<input id="sym" value="BTCUSDT" autocapitalize="characters" autocomplete="off"></label>
+<label>Tərz<select id="style"><option value="scalp">Scalping (1s trend, 5d giriş)</option><option value="day" selected>Günlük (4s trend, 15d giriş)</option><option value="swing">Swing (günlük trend, 4s giriş)</option></select></label>
+<div class="row3">
+<label>Kapital<input id="cap" type="number" value="1000" min="1"></label>
+<label>Risk %<input id="risk" type="number" value="1" step="0.1" min="0.1" max="5"></label>
+<label>Leverage<input id="lev" type="number" value="1" min="1"></label>
+</div>
+<label class="chk"><input id="news" type="checkbox" checked> Yaxın saatlarda vacib xəbər yoxdur</label>
+<label id="csvW" hidden>CSV: hər sətir bir şam (open,high,low,close,volume), köhnədən yeniyə, ən azı 60 şam<textarea id="csv" rows="6" placeholder="100,101,99,100.5,1200"></textarea></label>
+<button id="go">Təhlil et</button>
+</section>
+<section id="out" class="panel" hidden></section>
+<section class="panel"><h2>Jurnal</h2><div id="jr"></div><button id="clr" class="ghost">Jurnalı təmizlə</button></section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
