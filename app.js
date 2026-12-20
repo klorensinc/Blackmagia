@@ -8,7 +8,7 @@ const LS={
 };
 
 /* ================= Tənzimləmələr ================= */
-const VERSION='2.0.0';
+const VERSION='2.0.1';
 const STY={scalp:{h:'1h',e:'5m',n:'Scalping',tv:'5'},day:{h:'4h',e:'15m',n:'Günlük',tv:'15'},swing:{h:'1d',e:'4h',n:'Swing',tv:'240'}};
 const HOSTS=['https://data-api.binance.vision','https://api.binance.com'];
 const TD_URL='https://api.twelvedata.com/time_series';
@@ -26,15 +26,20 @@ function fetchJson(url,ms=12000){
   return fetch(url,{signal:c.signal}).finally(()=>clearTimeout(t));
 }
 async function binanceKlines(sym,tf){
+  let invalid=false,blocked=false;
   for(const h of HOSTS){
     try{
       const r=await fetchJson(`${h}/api/v3/klines?symbol=${encodeURIComponent(sym)}&interval=${tf}&limit=300`);
+      if(r.status===400){invalid=true;break;}
+      if(r.status===451||r.status===403){blocked=true;continue;}
       if(!r.ok)continue;
       const j=await r.json();
       return j.map(k=>({o:+k[1],h:+k[2],l:+k[3],c:+k[4],v:+k[5],t:+k[6]}));
     }catch(e){}
   }
-  throw new Error('Binance datasına qoşulmaq olmadı. Simvolu (məs. BTCUSDT) və şəbəkəni yoxla.');
+  if(invalid)throw new Error(`Binance-də "${sym}" simvolu yoxdur. Qızıl və forex Binance-də yoxdur: mənbə kimi "Twelve Data" seç və XAU/USD yaz. Binance üçün nümunə: BTCUSDT, ETHUSDT, PAXGUSDT (qızıl token).`);
+  if(blocked)throw new Error('Binance bu şəbəkədən/regiondan əlçatmazdır (giriş qadağan edilib). VPN olmadan başqa şəbəkə sına və ya Twelve Data istifadə et.');
+  throw new Error('Binance datasına qoşulmaq olmadı. İnternet bağlantısını yoxla və bir az sonra yenidən sına.');
 }
 function parseTdTime(s){
   if(!s)return 0;
@@ -268,8 +273,8 @@ async function testTwelve(){
 }
 function tvSymbol(src,sym){
   const s=String(sym||'').toUpperCase();
-  if(src==='binance')return 'BINANCE:'+s;
   if(/^(XAU|XAG)\/?USD$/.test(s)||/^[A-Z]{3}\/[A-Z]{3}$/.test(s))return 'OANDA:'+s.replace('/','');
+  if(src==='binance')return 'BINANCE:'+s;
   return s;
 }
 function showTV(){
