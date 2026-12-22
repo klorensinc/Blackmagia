@@ -1,4 +1,23 @@
-# Trading Analiz (PWA) v2.0
+# Trading Analiz (PWA) v3.0
+
+## v3.0 — Ticarət, Backtest, Təhlükəsizlik
+- **Ticarət tabı:** Kağız (virtual), Binance Testnet və Binance REAL rejimləri. Rejim hər açılışda kağıza qayıdır.
+- **Kağız ticarət:** siqnalla virtual əməliyyat açılır; TP1-də 50% bağlanır, stop girişə çəkilir, qalan TP2-yə gedir. Eyni şamda stop və hədəf toxunarsa stop sayılır.
+- **Təhlükəsizlik limitləri:** günlük max itki %, max açıq mövqe, max əməliyyat/gün, mövqe dəyəri limiti (kapitalın %-i; aşılarsa mövqe kiçildilir), "Hamısını dayandır və bağla" düyməsi.
+- **Avtomatik skan:** seçilmiş aktivləri aralıqla yoxlayır, yalnız tam siqnalda açır. Səhifə açıq və ekran oyaq olmalıdır (Wake Lock). Hər açılışda söndürülür. Testnet/Real rejimdə təsdiqsiz açılış ayrıca `AVTO` yazıb təsdiqlənir.
+- **Binance qoşulması (Spot, yalnız AL):** API açarı AES-GCM ilə şifrələnir (parol + PBKDF2), hər sessiyada kilid açılır. Market alış + OCO (stop-loss + take-profit) Binance-də qoyulur. OCO alınmasa, mövqe dərhal bazar qiymətindən bağlanır. REAL rejim `REAL` yazaraq aktivləşir, hər əməliyyat təsdiq pəncərəsi göstərir.
+- **Backtest:** eyni qaydanı keçmiş datada sınayır (əməliyyat sayı, qazanma faizi, cəmi R, profit faktoru, max geriləmə, kapital əyrisi).
+- **Qrafik:** analiz nəticəsində giriş, SL, TP1, TP2 xətləri ilə şam qrafiki.
+
+## Məhdudiyyətlər
+- Binance Spot-da short yoxdur: SAT siqnalları yalnız kağız rejimdə açılır.
+- XM və MetaTrader üçün açıq API yoxdur, ora qoşulma yoxdur.
+- Avtomatik rejim brauzerdə işlədiyi üçün səhifə bağlananda dayanır. Həmişə işləməsi üçün server lazımdır.
+- Binance API sorğuları brauzerdən göndərilir. Şəbəkə, bölgə və ya CORS məhdudiyyəti ola bilər. Əvvəlcə Testnet ilə yoxla.
+- Backtest və kağız nəticələrdə komissiya, spred və sürüşmə yoxdur.
+- Maliyyə məsləhəti deyil. İtki mümkündür.
+
+## Əvvəlki yeniliklər (v2.0)
 
 ## Yeniliklər (v2.0)
 - **API bölməsi (menyu):** Binance (açarsız), Twelve Data (qızıl XAU/USD, forex, səhm; pulsuz açar), TradingView (yalnız rəsmi widget qrafiki), CSV. Açarlar yalnız istifadəçinin brauzerində (localStorage) saxlanır, repo-ya yazılmır.

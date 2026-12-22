@@ -8,7 +8,7 @@ const LS={
 };
 
 /* ================= Tənzimləmələr ================= */
-const VERSION='2.0.2';
+const VERSION='3.0.0';
 const STY={scalp:{h:'1h',e:'5m',n:'Scalping',tv:'5'},day:{h:'4h',e:'15m',n:'Günlük',tv:'15'},swing:{h:'1d',e:'4h',n:'Swing',tv:'240'}};
 const HOSTS=['https://data-api.binance.vision','https://api.binance.com'];
 const TD_URL='https://api.twelvedata.com/time_series';
@@ -25,16 +25,16 @@ function fetchJson(url,ms=12000){
   const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);
   return fetch(url,{signal:c.signal}).finally(()=>clearTimeout(t));
 }
-async function binanceKlines(sym,tf){
+async function binanceKlines(sym,tf,limit=300,endTime){
   let invalid=false,blocked=false;
   for(const h of HOSTS){
     try{
-      const r=await fetchJson(`${h}/api/v3/klines?symbol=${encodeURIComponent(sym)}&interval=${tf}&limit=300`);
+      const r=await fetchJson(`${h}/api/v3/klines?symbol=${encodeURIComponent(sym)}&interval=${tf}&limit=${limit}${endTime?'&endTime='+endTime:''}`);
       if(r.status===400){invalid=true;break;}
       if(r.status===451||r.status===403){blocked=true;continue;}
       if(!r.ok)continue;
       const j=await r.json();
-      return j.map(k=>({o:+k[1],h:+k[2],l:+k[3],c:+k[4],v:+k[5],t:+k[6]}));
+      return j.map(k=>({o:+k[1],h:+k[2],l:+k[3],c:+k[4],v:+k[5],t:+k[6],ct:+k[6]}));
     }catch(e){}
   }
   if(invalid)throw new Error(`Binance-də "${sym}" simvolu yoxdur. Qızıl və forex Binance-də yoxdur: mənbə kimi "Twelve Data" seç və XAU/USD yaz. Binance üçün nümunə: BTCUSDT, ETHUSDT, PAXGUSDT (qızıl token).`);
@@ -52,7 +52,27 @@ async function twelveSeries(sym,tf,key,size=300){
   try{const r=await fetchJson(u);j=await r.json();}
   catch(e){throw new Error('Twelve Data-ya qoşulmaq olmadı. Şəbəkəni yoxla.');}
   if(!j||j.status==='error'||!Array.isArray(j.values))throw new Error('Twelve Data: '+((j&&j.message)||'cavab alınmadı'));
-  return j.values.slice().reverse().map(x=>({o:+x.open,h:+x.high,l:+x.low,c:+x.close,v:+(x.volume||0),t:parseTdTime(x.datetime)}));
+  return j.values.slice().reverse().map(x=>{const t=parseTdTime(x.datetime);return{o:+x.open,h:+x.high,l:+x.low,c:+x.close,v:+(x.volume||0),t,ct:t+(TFMS[tf]||0)};});
+}
+async function binancePaged(sym,tf,total){
+  let out=[],end;
+  while(out.length<total){
+    const want=Math.min(1000,total-out.length);
+    const part=await binanceKlines(sym,tf,want,end);
+    if(!part.length)break;
+    out=part.concat(out);
+    end=part[0].ct-TFMS[tf]; // əvvəlki səhifənin ilk şamından bir az əvvəl (açılış vaxtından -1ms)
+    if(part.length<want)break;
+  }
+  return out;
+}
+function needKey(){const k=tdKey();if(!k)throw new Error('Twelve Data açarı yoxdur. "API" bölməsinə keçib açarı əlavə et.');return k;}
+async function loadSeries(src,sym,tf,n=300){
+  if(src==='binance')return n>1000?binancePaged(sym,tf,n):binanceKlines(sym,tf,n);
+  return twelveSeries(sym,tf,needKey(),Math.min(5000,n));
+}
+async function fetchPair(src,sym,st,n=300){
+  return Promise.all([loadSeries(src,sym,st.h,n),loadSeries(src,sym,st.e,n)]);
 }
 function parseCsv(t){
   return t.trim().split(/\n/).map(s=>s.trim().split(/[,;\t ]+/).map(Number))
@@ -179,6 +199,7 @@ function render(r,meta,warn,sym){
   const cls=r.dec==='AL'?'long':r.dec==='SAT'?'short':'wait';
   const dirTxt=r.dec==='AL'?'Qiymətin yuxarı getməsinə əsaslanan əməliyyat (Long)':r.dec==='SAT'?'Qiymətin aşağı düşməsinə əsaslanan əməliyyat (Short)':'Hazırda əməliyyat açmaq tövsiyə olunmur';
   let h=`<p class="dec ${cls}">${r.dec}</p><p class="sub">${esc(dirTxt)}</p><p class="sub">${esc(meta)} | siqnal balı ${r.score}/${r.max}${r.mult===.5?' | yarım risk':''}</p>`;
+  if(r.bars)h+='<canvas id="ch" class="chart" aria-label="Qrafik"></canvas>';
   if(warn)h+=`<p class="warn">${esc(warn)}</p>`;
   if(r.noVol)h+='<p class="small">Bu data mənbəyində həcm yoxdur, ona görə həcm şərti hesaba qatılmadı (6 şərt üzrə qiymətləndirmə).</p>';
   if(r.mult){
@@ -211,9 +232,12 @@ function render(r,meta,warn,sym){
     if(r.missing.length)h+=`<p class="small">Ödənməyən şərtlər: ${esc(r.missing.join('; '))}.</p>`;
   }
   h+='<h3>Niyə bu nəticə?</h3><ul>'+r.checks.map(c=>`<li class="${c[0]?'ok':'no'}">${esc(c[1])}</li>`).join('')+'</ul>';
+  if(r.mult&&r.src)h+=`<button id="op" type="button">Əməliyyat aç (${esc(typeof modeLabel==='function'?modeLabel():'Kağız')})</button>`;
   if(r.mult)h+='<button id="sv" class="ghost">Jurnala yaz</button>';
   h+=`<p class="small">Qiymət stop səviyyəsini keçərsə ssenari etibarsızdır. TP1-də stop-u girişə çək. Nəticə zəmanət deyil, təhsil məqsədlidir.</p>`;
   const out=$('out');out.innerHTML=h;out.hidden=false;
+  if($('ch')&&typeof drawChart==='function')drawChart($('ch'),r.bars,r.mult?r:null);
+  if($('op')&&typeof openFromResult==='function')$('op').onclick=()=>openFromResult(r);
   if($('sv'))$('sv').onclick=()=>{
     journalAdd({id:Date.now(),t:new Date().toLocaleString(),m:meta,d:r.dec,side:r.side,e:r.px,sl:r.sl,tp1:r.tp1,tp2:r.tp2,amt:r.riskAmt,s:'open'});
     $('sv').disabled=true;$('sv').textContent='Jurnala yazıldı';
@@ -357,13 +381,11 @@ $('go').onclick=async()=>{
       if(src==='binance'){
         sym=sym.replace(/[^A-Z0-9]/g,'');
         if(!sym)throw new Error('Aktiv simvolunu yaz (məs. BTCUSDT).');
-        [H,E]=await Promise.all([binanceKlines(sym,st.h),binanceKlines(sym,st.e)]);
+        [H,E]=await fetchPair('binance',sym,st);
       }else{
         sym=sym.replace(/[^A-Z0-9/.]/g,'');
         if(!sym)throw new Error('Aktiv simvolunu yaz (məs. XAU/USD).');
-        const k=tdKey();
-        if(!k)throw new Error('Twelve Data açarı yoxdur. "API" bölməsinə keçib açarı əlavə et.');
-        [H,E]=await Promise.all([twelveSeries(sym,st.h,k),twelveSeries(sym,st.e,k)]);
+        [H,E]=await fetchPair('twelve',sym,st);
       }
       meta=`${sym} | ${st.n} (${st.h}/${st.e}) | ${src==='binance'?'Binance':'Twelve Data'}`;
       const last=E[E.length-1].t;
@@ -373,12 +395,13 @@ $('go').onclick=async()=>{
     }
     if(H.length<60||E.length<60)throw new Error('Kifayət qədər tarixi data yoxdur.');
     savePrefs();
-    render(analyze(H,E,o,sym),meta,warn,sym);
+    const r=analyze(H,E,o,sym);r.bars=E.slice(-90);r.src=src;r.sym=sym;r.tf=st.e;
+    render(r,meta,warn,sym);
   }catch(e){const o=$('out');o.innerHTML=`<p class="err">${esc(e.message)}</p>`;o.hidden=false;}
   finally{b.disabled=false;b.textContent='Təhlil et';}
 };
 
 loadPrefs();drawJournal();drawApiStatus();
 $('ver').textContent='v'+VERSION;
-showTab(['analiz','api','jurnal'].includes(LS.get('tab','analiz'))?LS.get('tab','analiz'):'analiz');
+showTab(['analiz','trade','bt','api','jurnal'].includes(LS.get('tab','analiz'))?LS.get('tab','analiz'):'analiz');
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});

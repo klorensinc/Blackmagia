@@ -50,3 +50,24 @@ button.sm{width:auto;padding:6px 12px;font-size:.8rem;margin-top:4px}
 .jb{display:flex;gap:6px;flex-wrap:wrap;padding:2px 0 8px;border-bottom:1px solid var(--line)}
 .j em{font-style:normal;color:var(--mut);font-size:.8rem}
 .tvbox{margin-top:10px}.tvbox>div{margin-bottom:10px}
+
+/* v3: ticarət, backtest, qrafik, təsdiq pəncərəsi */
+.tabs{grid-template-columns:repeat(5,1fr)}
+.tabs button{padding:10px 2px;font-size:.82rem}
+.chart{display:block;width:100%;height:240px;margin:8px 0;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.chart.eq{height:170px}
+button.danger{background:var(--short);color:#fff}
+button.danger:disabled{opacity:.5}
+.alarm{background:var(--short);color:#fff;padding:10px 12px;border-radius:8px;font-weight:600}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:var(--wait)}
+.log{font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;margin:8px 0 0;max-height:160px;overflow:auto;white-space:pre-wrap;color:var(--mut)}
+.toast{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));max-width:536px;margin:0 auto;padding:12px 14px;border-radius:10px;background:var(--acc);color:var(--bg);font-size:.9rem;z-index:300;box-shadow:0 8px 30px #0006}
+.toast.err{background:var(--short);color:#fff}.toast.ok{background:var(--long);color:#fff}
+.modal{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(0,0,0,.6)}
+.modal-box{width:min(440px,100%);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 24px 70px #0009}
+.modal-box.danger{border-color:var(--short)}
+.modal-box h3{margin:0 0 8px}
+.modal-box .row2{margin-top:12px}
+.modal-box .small{margin:6px 0}
+code{font-size:.85em;background:var(--bg);padding:1px 4px;border-radius:4px}

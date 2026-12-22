@@ -7,13 +7,15 @@
 <title>Trading Analiz</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 <main>
 <header><h1>Trading Analiz <small id="ver"></small></h1><p>Siqnal mühərriki: trend, zona, şam, indikator, həcm, xəbər, risk. Təhsil məqsədlidir, maliyyə məsləhəti deyil.</p></header>
 <nav class="tabs" aria-label="Bölmələr">
   <button type="button" data-go="analiz" aria-selected="true">Analiz</button>
+  <button type="button" data-go="trade" aria-selected="false">Ticarət</button>
+  <button type="button" data-go="bt" aria-selected="false">Test</button>
   <button type="button" data-go="api" aria-selected="false">API</button>
   <button type="button" data-go="jurnal" aria-selected="false">Jurnal</button>
 </nav>
@@ -42,6 +44,69 @@
 </section>
 </div>
 
+<div data-tab="trade" hidden>
+<section class="panel">
+<h2>Ticarət rejimi</h2>
+<label>Rejim<select id="mode"><option value="paper">Kağız ticarət (virtual, pul yoxdur)</option><option value="testnet">Binance Testnet (test pulu)</option><option value="real">Binance REAL (həqiqi pul)</option></select></label>
+<p id="modeNote" class="small"></p>
+<div id="acct" class="small"></div>
+<button id="acctBtn" class="ghost" type="button">Balansı yenilə</button>
+<p id="alarm" class="alarm" role="alert" hidden></p>
+</section>
+
+<section class="panel">
+<h2>Təhlükəsizlik limitləri</h2>
+<div class="row3">
+<label>Günlük max itki %<input id="sLoss" type="number" min="0.5" max="20" step="0.5"></label>
+<label>Max açıq mövqe<input id="sOpen" type="number" min="1" max="10"></label>
+<label>Max əməliyyat/gün<input id="sDay" type="number" min="1" max="30"></label>
+</div>
+<label>Mövqe dəyəri max (kapitalın %)<input id="sNot" type="number" min="5" max="100"></label>
+<div id="dayBox" class="riskcard"></div>
+<button id="panic" class="danger" type="button">HAMISINI DAYANDIR VƏ BAĞLA</button>
+</section>
+
+<section class="panel">
+<div class="prow"><h2>Avtomatik skan</h2><span id="aState" class="chip info">Söndürülüb</span></div>
+<p class="small">Siyahıdakı aktivləri müəyyən aralıqla yoxlayır. Yalnız tam siqnal (yarım yox) olanda əməliyyat açır. Hər açılışda söndürülür.</p>
+<label>İzlənəcək aktivlər (hər sətir: mənbə:aktiv, ən çox 6)<textarea id="aWatch" rows="3" spellcheck="false"></textarea></label>
+<div class="row2">
+<label>Skan aralığı (dəq.)<select id="aInt"><option value="5">5</option><option value="15">15</option><option value="30">30</option><option value="60">60</option></select></label>
+<label class="chk"><input id="aWake" type="checkbox"> Ekranı oyaq saxla</label>
+</div>
+<p id="aEst" class="small"></p>
+<label class="chk"><input id="aOn" type="checkbox"> Avtomatik skanı işə sal</label>
+<label class="chk"><input id="aReal" type="checkbox"> Testnet/Real rejimdə təsdiqsiz aç (tam avtomatik)</label>
+<div id="pend"></div>
+<pre id="aLog" class="log"></pre>
+</section>
+
+<section class="panel">
+<div class="prow"><h2>Açıq əməliyyatlar</h2></div>
+<div id="openList"></div>
+<button id="refTr" class="ghost" type="button">Yenilə (SL/TP yoxla)</button>
+</section>
+
+<section class="panel">
+<h2>Tarixçə</h2>
+<div id="histStat"></div>
+<div id="histList"></div>
+<button id="clrTr" class="ghost" type="button">Tarixçəni sil</button>
+<p class="small">Kağız nəticələrdə komissiya və sürüşmə yoxdur. Real nəticə bundan pis ola bilər.</p>
+</section>
+</div>
+
+<div data-tab="bt" hidden>
+<section class="panel">
+<h2>Backtest</h2>
+<p class="small">Analiz tabındakı mənbə, aktiv, tərz və CSV seçimi ilə eyni qaydanı keçmiş datada sınayır: neçə əməliyyat, qazanma faizi, cəmi nəticə, ən pis geriləmə.</p>
+<label>Giriş çərçivəsində şam sayı<select id="btN"><option value="1000">1000</option><option value="2500" selected>2500</option><option value="5000">5000</option></select></label>
+<button id="btGo" type="button">Backtest başlat</button>
+<p id="btMsg" class="small"></p>
+</section>
+<section id="btOut" class="panel" hidden></section>
+</div>
+
 <div data-tab="api" hidden>
 <section class="panel">
 <h2>API və data mənbələri</h2>
@@ -65,6 +130,23 @@
 </section>
 
 <section class="panel prov">
+<div class="prow"><h3>Binance ticarət açarı</h3></div>
+<p class="small">Tətbiqin Binance Spot-da əməliyyat açması üçün. Açar bu cihazda şifrənlə şifrələnib saxlanır (açıq şəkildə yox). Hər yeni sessiyada şifrə ilə "Kilidi aç" lazımdır. Açar GitHub-a göndərilmir.</p>
+<div class="prow"><span class="small">Testnet</span><span id="bnSt_testnet" class="chip info">Açar yoxdur</span></div>
+<div class="prow"><span class="small">Real</span><span id="bnSt_real" class="chip info">Açar yoxdur</span></div>
+<label>Mühit<select id="bnEnv"><option value="testnet">Testnet (test pulu, əvvəl bununla)</option><option value="real">Real (həqiqi pul)</option></select></label>
+<label>API Key<input id="bnKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+<label>Secret Key<input id="bnSecret" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+<label>Şifrə (açarı şifrələmək/açmaq üçün, ən azı 8 simvol)<input id="bnPass" type="password" autocomplete="off"></label>
+<div class="row2"><button id="bnSave" type="button">Şifrələyib saxla</button><button id="bnUnlock" class="ghost sm2" type="button">Kilidi aç</button></div>
+<div class="row2"><button id="bnTest" class="ghost" type="button">Qoşulmanı yoxla</button><button id="bnDel" class="ghost" type="button">Açarı sil</button></div>
+<p id="bnMsg" class="small"></p>
+<p class="small"><b>Testnet açarı:</b> <a href="https://testnet.binance.vision/" target="_blank" rel="noopener noreferrer">testnet.binance.vision</a> saytında GitHub ilə daxil ol, "Generate HMAC_SHA256 Key" düyməsini bas.<br>
+<b>Real açar:</b> Binance hesabında API Management bölməsində yeni açar yarat. Yalnız <b>Enable Spot &amp; Margin Trading</b> seç, <b>Enable Withdrawals</b> heç vaxt aktiv etmə. Mümkünsə IP məhdudiyyəti qoy.<br>
+Qeyd: eyni <code>klorensinc.github.io</code> domenindəki bütün saytlar eyni brauzer yaddaşını paylaşır, ona görə açar şifrələnir və yalnız şifrə ilə açılır.</p>
+</section>
+
+<section class="panel prov">
 <div class="prow"><h3>TradingView</h3><span class="chip info">Yalnız qrafik</span></div>
 <p class="small">TradingView rəqəmləri (qiymət datası) başqa proqramlara verən ictimai API təqdim etmir. Datanı birjalar və data təchizatçıları ilə lisenziya əsasında alır. Rəsmi yol pulsuz <a href="https://www.tradingview.com/widget/" target="_blank" rel="noopener noreferrer">widget-lərdir</a> (qrafik, texniki təhlil göstəricisi). Onlar yalnız ekranda göstərilir, ona görə siqnal hesablamasında istifadə olunmur. Analiz tabında "TradingView-i göstər" düyməsi var.</p>
 </section>
@@ -82,6 +164,10 @@
 <button id="clr" class="ghost">Jurnalı təmizlə</button></section>
 </div>
 </main>
-<script src="app.js?v=4"></script>
+<script src="app.js?v=5"></script>
+<script src="util.js?v=5"></script>
+<script src="bt.js?v=5"></script>
+<script src="paper.js?v=5"></script>
+<script src="bn.js?v=5"></script>
 </body>
 </html>
